@@ -208,6 +208,55 @@ describe('sala', () => {
   });
 });
 
+describe('bots no lobby', () => {
+  it('uma pessoa joga 2x2 contra bots até o fim', async () => {
+    const [a] = registrar([await new Cliente(srv.url).pronto()]);
+    await a.ok('sala:criar', { perfil: perfil('Ana'), config: { formato: '2x2', baralho: 'sujo', visibilidade: 'publica', tempo: false } });
+    await a.ok('sala:sentar', { assento: 0 });
+    for (const i of [1, 2, 3]) await a.ok('sala:bot', { assento: i, bot: true });
+    await a.esperar(() => a.sala!.assentos.filter((x) => x.bot).length === 3);
+    const nomes = a.sala!.assentos.slice(1).map((x) => x.nomeBot);
+    expect(new Set(nomes).size).toBe(3);
+    autoJogar(a, { truco: true });
+    await a.ok('sala:iniciar');
+    await a.esperar(() => a.sala?.estado === 'fim', 20000, 'fim');
+    expect(Math.max(...a.jogo!.visao.placar)).toBe(12);
+    // Os bots do lobby continuam para a revanche e para a volta ao lobby.
+    expect(a.sala!.assentos.slice(1).map((x) => x.nomeBot)).toEqual(nomes);
+    await a.ok('sala:lobby');
+    await a.esperar(() => a.sala?.estado === 'lobby');
+    expect(a.sala!.assentos.slice(1).every((x) => x.bot)).toBe(true);
+  });
+
+  it('regras: só o criador, só em cadeira livre, sentar tira o bot, mesa só de bots não começa', async () => {
+    const [a, b] = registrar(await Promise.all([1, 2].map(() => new Cliente(srv.url).pronto())));
+    const { codigo } = await a.ok('sala:criar', { perfil: perfil('Ana'), config: { formato: '1x1', baralho: 'sujo', visibilidade: 'publica', tempo: true } });
+    await b.ok('sala:entrar', { codigo, perfil: perfil('Bia') });
+    expect(await b.pedir('sala:bot', { assento: 0, bot: true })).toMatchObject({ ok: false, erro: { codigo: 'criador' } });
+
+    await b.ok('sala:sentar', { assento: 0 });
+    expect(await a.pedir('sala:bot', { assento: 0, bot: true })).toMatchObject({ ok: false, erro: { codigo: 'ocupada' } });
+
+    await b.ok('sala:sentar', { assento: null });
+    await a.ok('sala:bot', { assento: 0, bot: true });
+    await a.ok('sala:bot', { assento: 1, bot: true });
+    expect(await a.pedir('sala:iniciar')).toMatchObject({ ok: false, erro: { codigo: 'mesa_incompleta' } });
+    await a.esperar(() => a.sala!.assentos.every((x) => x.bot));
+
+    // Bia senta no lugar de um bot; o criador tira o outro.
+    await b.ok('sala:sentar', { assento: 1 });
+    await a.ok('sala:bot', { assento: 0, bot: false });
+    await a.esperar(() => !a.sala!.assentos[0].bot && !a.sala!.assentos[1].bot && !!a.sala!.assentos[1].membroId);
+    expect(a.sala!.assentos[1].nomeBot).toBeNull();
+
+    // Com Bia contra um bot, a partida começa.
+    await a.ok('sala:bot', { assento: 0, bot: true });
+    await a.ok('sala:iniciar');
+    await b.esperar(() => b.sala?.estado === 'jogando');
+    expect(await a.pedir('sala:bot', { assento: 0, bot: false })).toMatchObject({ ok: false, erro: { codigo: 'estado' } });
+  });
+});
+
 describe('partida em rede', () => {
   it('sinais só chegam aos parceiros', async () => {
     const { clientes, codigo } = await mesaCheia(srv.url, '2x2');

@@ -37,7 +37,11 @@ Itens marcados com **(assumido)** não foram discutidos explicitamente.
 - Quem ainda não sentou fica na plateia.
 - O criador pode mover jogadores, expulsar e embaralhar os times. Quem foi expulso não volta àquela sala.
 - Ao reduzir o formato, os jogadores das cadeiras removidas vão para a plateia.
-- **Iniciar** só fica habilitado para o criador e com todas as cadeiras ocupadas por jogadores conectados. Não há início automático.
+- **Bots no lobby:** o criador pode pôr um bot em qualquer cadeira livre ("+ Bot"). Cada bot ganha um nome e um avatar fixos.
+  - Qualquer pessoa pode sentar no lugar de um bot, e o bot sai da cadeira. O criador também pode tirá-lo.
+  - Bots do lobby ficam na mesa para a revanche e ao voltar ao lobby. Já o bot que só cobria quem caiu ou saiu deixa a cadeira vazia na volta ao lobby.
+  - Durante a partida, um bot do lobby se troca como qualquer bot: o espectador pede a cadeira e o criador aprova.
+- **Iniciar** só fica habilitado para o criador, com todas as cadeiras ocupadas por jogadores conectados ou por bots, e com pelo menos uma pessoa na mesa. Não há início automático.
 
 ## Ciclo de vida
 
