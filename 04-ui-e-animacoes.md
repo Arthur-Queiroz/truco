@@ -50,7 +50,7 @@ Sobreposições: mão de onze, resposta ao truco, pausa por desconexão e aviso 
 
 - Efeitos curtos: distribuir, jogar, truco, ponto, sua vez e vitória.
 - Sem música. Botão de mudo sempre visível, com preferência salva.
-- Só arquivos com licença livre (preferir CC0), com a origem registrada em `CREDITS.md`.
+- Sons sintetizados no navegador (Web Audio), sem arquivos de terceiros; fontes e origens registradas em `CREDITS.md`.
 
 ## Acessibilidade e textos
 

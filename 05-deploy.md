@@ -81,24 +81,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # instalar dependências, checar tipos, testar e buildar
+      # instalar dependências, checar tipos, testar, buildar e rodar o e2e
   release:
     if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
     needs: test
     uses: Arthur-Queiroz/vps-deploy/.github/workflows/app-deploy.yml@main
     with:
       app-id: truco
-      image-repo: Arthur-Queiroz/truco
+      image-repo: arthur-queiroz/truco # o GHCR exige minúsculas
     secrets:
       DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
       VPS_HOST: ${{ secrets.VPS_HOST }}
 ```
 
-Antes de escrever o Dockerfile, conferir no workflow `app-deploy.yml` onde ele espera encontrá-lo e qual contexto de build usa.
+O workflow `app-deploy.yml` faz o build com contexto `.` e `Dockerfile` na raiz do repositório, que é onde ele está. O arquivo real é [.github/workflows/ci.yml](.github/workflows/ci.yml).
 
 ## Passos do primeiro deploy
 
-1. Criar o repositório `Arthur-Queiroz/truco`.
+1. ~~Criar o repositório `Arthur-Queiroz/truco`.~~ Feito (público).
 2. Criar `apps/truco.yaml` no `vps-infra`.
 3. Na raiz do `vps-infra`: `scripts/new-app.sh truco Arthur-Queiroz/truco`. O script altera a VPS, o DNS e o tunnel, e reinicia o `cloudflared`, o que afeta brevemente os outros apps.
 4. Commitar no `vps-infra` o manifesto e `ssh-keys/truco.pub`.

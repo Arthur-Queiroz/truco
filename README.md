@@ -2,6 +2,32 @@
 
 Jogo de truco paulista multiplayer, no navegador, para jogar com amigos. Salas no estilo Gartic Phone: o criador manda um link ou os amigos acham a sala pela home, e a partida começa quando ele clica em **Iniciar**.
 
+## Desenvolvimento
+
+Requer Node 22 ou mais novo.
+
+```sh
+npm install
+npm run dev          # servidor (8080) + Vite (5173): abra http://localhost:5173
+npm test             # motor de regras e servidor (Vitest)
+npm run typecheck
+npm run build        # gera dist/server.cjs e dist/public
+npm run e2e          # Playwright contra o build (rode o build antes)
+```
+
+Para testar sozinho uma sala de 2x2 ou 3x3, crie a sala no navegador e chame jogadores simulados:
+
+```sh
+npx tsx packages/server/scripts/simular.ts <CODIGO> 3
+```
+
+| Pacote | Conteúdo |
+|---|---|
+| [packages/engine](packages/engine) | Regras puras: cartas, partida, bot |
+| [packages/shared](packages/shared) | Protocolo (Zod) e visão filtrada de cada jogador |
+| [packages/server](packages/server) | Salas, cronômetros, Socket.IO e arquivos estáticos |
+| [packages/web](packages/web) | Cliente React |
+
 ## Documentos
 
 | Arquivo | Conteúdo |

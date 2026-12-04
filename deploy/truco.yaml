@@ -1,0 +1,47 @@
+# truco: truco paulista multiplayer (repo Arthur-Queiroz/truco). Um único container Node serve o site
+# estático e o WebSocket (Socket.IO) na porta 8080:
+#   deployctl release truco sha256:...
+#
+# Sem banco, volume ou secrets: as salas vivem na memória do processo. Por isso é UMA instância só, e
+# cada release encerra as partidas em andamento (o servidor avisa os jogadores no SIGTERM).
+#
+# Cópia de referência mantida no repo do app em deploy/truco.yaml.
+apiVersion: vps.devarthur.com.br/v1
+kind: AppManifest
+metadata:
+  id: truco
+  name: "Truco"
+  owner: Arthur-Queiroz/truco
+  createdAt: "2026-12-04"
+spec:
+  image:
+    registry: ghcr.io
+    repository: arthur-queiroz/truco
+  runtime:
+    type: container
+    user: "65534:65534"
+    readOnlyRootFilesystem: true
+    noNewPrivileges: true
+  resources:
+    memory: "256m"
+    cpus: "0.25"
+  network:
+    edgeNetwork: true
+    internalPort: 8080
+  ingress:
+    host: truco.devarthur.com.br
+    path: /
+    tls: true
+  healthcheck:
+    path: /healthz
+    port: 8080
+    interval: "5s"
+    timeout: "3s"
+    retries: 6
+    startPeriod: "5s"
+  volumes: []
+  env: []
+  deployment:
+    strategy: rolling
+    rollbackOnFailure: true
+    keepRevisions: 5
