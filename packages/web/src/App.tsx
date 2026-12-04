@@ -11,13 +11,14 @@ export function App() {
   const toast = useEstado((e) => e.toast);
   const conectado = useEstado((e) => e.conectado);
   const jaConectou = useEstado((e) => e.jaConectou);
+  const desligado = useEstado((e) => e.desligado);
 
   const naSala = rota.tipo === 'sala' && sala && sala.codigo === rota.codigo;
 
   return (
     <>
       <SpriteNaipes />
-      {!conectado && jaConectou && (
+      {!conectado && jaConectou && !desligado && (
         <div className="faixa-conexao" role="status">
           Conexão perdida. Reconectando…
         </div>

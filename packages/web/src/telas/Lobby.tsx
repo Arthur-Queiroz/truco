@@ -1,7 +1,7 @@
 import type { EstadoSalaMsg, MembroPublico } from '@truco/shared';
 import { useState } from 'react';
 import { Avatar } from '../arte/Avatar';
-import { AJUDA_BARALHO, Chat, Segmentado, useFechaAoClicarFora } from '../comum';
+import { AJUDA_BARALHO, Chat, Segmentado, useFechaAoClicarFora, useMidia } from '../comum';
 import { posicaoAssento } from '../layout';
 import { pedir, sair, toast, useEstado } from '../net';
 
@@ -71,6 +71,7 @@ function Pessoa({ sala, membro, souCriador, tamanho = 64 }: { sala: EstadoSalaMs
 export function Lobby() {
   const sala = useEstado((e) => e.sala)!;
   const [chatAberto, setChatAberto] = useState(false);
+  const largo = useMidia('(min-width: 900px)');
   const souCriador = sala.euId === sala.criadorId;
   const eu = sala.membros.find((m) => m.id === sala.euId);
   const n = sala.assentos.length;
@@ -202,7 +203,7 @@ export function Lobby() {
             />
             <Segmentado
               rotulo="Baralho"
-          ajuda={AJUDA_BARALHO}
+              ajuda={AJUDA_BARALHO}
               valor={config.baralho}
               desabilitado={!souCriador}
               aoMudar={(baralho) => mudar({ baralho })}
@@ -242,9 +243,7 @@ export function Lobby() {
           )}
         </div>
 
-        {(chatAberto || window.matchMedia('(min-width: 900px)').matches) && (
-          <Chat aoFechar={window.matchMedia('(min-width: 900px)').matches ? undefined : () => setChatAberto(false)} />
-        )}
+        {(chatAberto || largo) && <Chat aoFechar={largo ? undefined : () => setChatAberto(false)} />}
       </div>
     </main>
   );

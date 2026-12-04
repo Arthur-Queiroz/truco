@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { Carta } from '../arte/Carta';
 import { AJUDA_BARALHO, Dialogo, EditorAvatar, Segmentado } from '../comum';
 import { avatarAleatorio, perfilSalvo, salvarPerfil } from '../local';
-import { criarSala, entrarNaSala, limparAviso, navegar, toast, useEstado } from '../net';
+import { criarSala, entrarNaSala, limparAviso, usarEstaAba, navegar, toast, useEstado } from '../net';
 
 const LEQUE: TCarta[] = [
   { valor: '4', naipe: 'ouros' },
@@ -25,6 +25,7 @@ export function Home() {
   const aviso = useEstado((e) => e.aviso);
   const entrando = useEstado((e) => e.entrando);
   const conectado = useEstado((e) => e.conectado);
+  const desligado = useEstado((e) => e.desligado);
   const salvo = useMemo(() => perfilSalvo(), []);
   const [apelido, setApelido] = useState(salvo?.apelido ?? '');
   const [avatar, setAvatar] = useState(salvo?.avatar ?? avatarAleatorio());
@@ -81,9 +82,15 @@ export function Home() {
       {aviso && (
         <div className="aviso" role="alert">
           <span>{aviso}</span>
-          <button className="botao pequeno" onClick={limparAviso}>
-            Entendi
-          </button>
+          {desligado ? (
+            <button className="botao pequeno" onClick={usarEstaAba}>
+              Jogar nesta aba
+            </button>
+          ) : (
+            <button className="botao pequeno" onClick={limparAviso}>
+              Entendi
+            </button>
+          )}
         </div>
       )}
 
@@ -152,10 +159,10 @@ export function Home() {
 
         <section className="placa" aria-label="Salas abertas">
           <div className="linha" style={{ alignItems: 'center', flexWrap: 'wrap' }}>
-            <h2 style={{ margin: 0, flex: 1, fontSize: '1.25rem' }}>Mesas abertas</h2>
+            <h2 style={{ margin: 0, flex: '1 0 auto', fontSize: '1.25rem' }}>Mesas abertas</h2>
             <input
               className="campo"
-              style={{ maxWidth: 240 }}
+              style={{ flex: '1 1 180px', maxWidth: 280 }}
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
               placeholder="Buscar por nome ou código"

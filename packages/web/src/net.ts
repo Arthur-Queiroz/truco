@@ -17,6 +17,8 @@ import { perfilSalvo, token } from './local';
 export interface Estado {
   conectado: boolean;
   jaConectou: boolean;
+  /** O servidor fechou esta conexão (o jogo foi aberto em outra aba): não tenta reconectar sozinho. */
+  desligado: boolean;
   rota: { tipo: 'home' } | { tipo: 'sala'; codigo: string };
   sala: EstadoSalaMsg | null;
   jogo: EstadoJogoMsg | null;
@@ -38,6 +40,7 @@ function rotaDaUrl(): Estado['rota'] {
 let estado: Estado = {
   conectado: false,
   jaConectou: false,
+  desligado: false,
   rota: rotaDaUrl(),
   sala: null,
   jogo: null,
@@ -123,12 +126,12 @@ function irParaHome(aviso: string | null) {
 }
 
 socket.on('connect', () => {
-  mudar({ conectado: true, jaConectou: true });
+  mudar({ conectado: true, jaConectou: true, desligado: false });
   socket.emit('home:assinar', {});
   const r = estado.rota;
   if (r.tipo === 'sala' && perfilSalvo()) entrarNaSala(r.codigo, true);
 });
-socket.on('disconnect', () => mudar({ conectado: false }));
+socket.on('disconnect', (motivo) => mudar({ conectado: false, desligado: motivo === 'io server disconnect' }));
 
 socket.on('ola', ({ bootId: novo }) => {
   const reiniciou = bootId !== null && bootId !== novo;
@@ -156,6 +159,7 @@ socket.on('sala:encerrada', ({ motivo }) => {
     reinicio: 'Servidor atualizado, crie uma nova sala.',
     sessao_substituida: 'Você abriu o jogo em outra aba. Esta aba foi desconectada.',
   } as const;
+  salaParaRetomar = motivo === 'sessao_substituida' ? (estado.sala?.codigo ?? null) : null;
   irParaHome(textos[motivo]);
 });
 
@@ -195,4 +199,14 @@ export function sair() {
 
 export function limparAviso() {
   mudar({ aviso: null });
+}
+
+/** Volta a usar esta aba depois de o jogo ter sido aberto em outra (a outra é que passa a ser desconectada). */
+let salaParaRetomar: string | null = null;
+export function usarEstaAba() {
+  mudar({ aviso: null });
+  // Ao conectar, o handler de 'connect' entra de novo na sala da rota atual.
+  if (salaParaRetomar) navegar({ tipo: 'sala', codigo: salaParaRetomar }, true);
+  salaParaRetomar = null;
+  socket.connect();
 }
