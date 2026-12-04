@@ -3,7 +3,7 @@ import type { ConfigSala, Perfil } from '@truco/shared';
 import { motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { Carta } from '../arte/Carta';
-import { Dialogo, EditorAvatar, Segmentado } from '../comum';
+import { AJUDA_BARALHO, Dialogo, EditorAvatar, Segmentado } from '../comum';
 import { avatarAleatorio, perfilSalvo, salvarPerfil } from '../local';
 import { criarSala, entrarNaSala, limparAviso, navegar, toast, useEstado } from '../net';
 
@@ -237,6 +237,7 @@ function CriarSala({ apelido, aoFechar, aoCriar }: { apelido: string; aoFechar: 
         />
         <Segmentado
           rotulo="Baralho"
+          ajuda={AJUDA_BARALHO}
           valor={baralho}
           aoMudar={setBaralho}
           opcoes={[

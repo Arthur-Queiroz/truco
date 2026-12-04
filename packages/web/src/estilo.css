@@ -183,6 +183,13 @@ select {
   font-size: 0.95rem;
 }
 
+.ajuda {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
 .segmentado {
   display: flex;
   background: rgba(0, 0, 0, 0.3);

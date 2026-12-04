@@ -31,12 +31,14 @@ export function Segmentado<T extends string>({
   aoMudar,
   rotulo,
   desabilitado,
+  ajuda,
 }: {
   valor: T;
   opcoes: { valor: T; texto: string }[];
   aoMudar: (v: T) => void;
   rotulo: string;
   desabilitado?: boolean;
+  ajuda?: string;
 }) {
   return (
     <div>
@@ -48,9 +50,12 @@ export function Segmentado<T extends string>({
           </button>
         ))}
       </div>
+      {ajuda && <p className="ajuda">{ajuda}</p>}
     </div>
   );
 }
+
+export const AJUDA_BARALHO = 'Sujo: baralho completo do truco. Limpo: sem 4, 5, 6 e 7.';
 
 function Seletor({ rotulo, texto, aoMudar }: { rotulo: string; texto: string; aoMudar: (d: number) => void }) {
   return (

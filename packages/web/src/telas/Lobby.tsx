@@ -1,7 +1,7 @@
 import type { EstadoSalaMsg, MembroPublico } from '@truco/shared';
 import { useState } from 'react';
 import { Avatar } from '../arte/Avatar';
-import { Chat, Segmentado, useFechaAoClicarFora } from '../comum';
+import { AJUDA_BARALHO, Chat, Segmentado, useFechaAoClicarFora } from '../comum';
 import { posicaoAssento } from '../layout';
 import { pedir, sair, toast, useEstado } from '../net';
 
@@ -202,6 +202,7 @@ export function Lobby() {
             />
             <Segmentado
               rotulo="Baralho"
+          ajuda={AJUDA_BARALHO}
               valor={config.baralho}
               desabilitado={!souCriador}
               aoMudar={(baralho) => mudar({ baralho })}
