@@ -147,6 +147,19 @@ export function useRestante(restanteMs: number | null, desde: number) {
   return Math.max(0, restanteMs - (agora - desde));
 }
 
+/** Acompanha uma media query (girar o celular ou redimensionar a janela atualiza a tela). */
+export function useMidia(consulta: string) {
+  const [bate, setBate] = useState(() => window.matchMedia(consulta).matches);
+  useEffect(() => {
+    const m = window.matchMedia(consulta);
+    const f = () => setBate(m.matches);
+    f();
+    m.addEventListener('change', f);
+    return () => m.removeEventListener('change', f);
+  }, [consulta]);
+  return bate;
+}
+
 export function useFechaAoClicarFora(aberto: boolean, fechar: () => void) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {

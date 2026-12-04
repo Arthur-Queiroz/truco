@@ -1,17 +1,17 @@
 /** Posição (em %) de cada assento relativo: 0 = você (embaixo), seguindo no sentido anti-horário. */
 const POSICOES: Record<number, { x: number; y: number }[]> = {
   2: [
-    { x: 50, y: 90 },
+    { x: 50, y: 86 },
     { x: 50, y: 10 },
   ],
   4: [
-    { x: 50, y: 90 },
+    { x: 50, y: 86 },
     { x: 91, y: 50 },
     { x: 50, y: 10 },
     { x: 9, y: 50 },
   ],
   6: [
-    { x: 50, y: 90 },
+    { x: 50, y: 86 },
     { x: 89, y: 70 },
     { x: 89, y: 28 },
     { x: 50, y: 9 },

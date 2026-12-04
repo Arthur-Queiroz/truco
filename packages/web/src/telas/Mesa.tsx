@@ -12,7 +12,7 @@ import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Avatar, EXPRESSAO_DO_SINAL, type Expressao } from '../arte/Avatar';
 import { Carta } from '../arte/Carta';
-import { Chat, Dialogo, useFechaAoClicarFora, useRestante } from '../comum';
+import { Chat, Dialogo, useFechaAoClicarFora, useMidia, useRestante } from '../comum';
 import { nomeTime, posicaoAssento, posicaoJogada } from '../layout';
 import { lerEstado, ouvirEfemeros, pedir, sair, useEstado } from '../net';
 import { alternarMudo, estaMudo, som } from '../som';
@@ -195,8 +195,10 @@ function Assento({
   const qtd = m.qtdCartas[info.assento];
   const avatar = info.membro?.avatar ?? { rosto: 2, chapeu: 4, cor: 1 };
   const ehEu = visao.eu === info.assento;
+  const grande = useMidia('(min-width: 768px) and (min-height: 700px)');
+  const tamanho = grande ? (ehEu ? 56 : 68) : ehEu ? 40 : 48;
   return (
-    <div className={`assento ${vez ? 'vez' : ''}`} style={{ left: `${p.x}%`, top: `${p.y}%` }}>
+    <div className={`assento ${vez ? 'vez' : ''}`} style={{ left: `clamp(46px, ${p.x}%, calc(100% - 46px))`, top: `${p.y}%` }}>
       <AnimatePresence>
         {balao && (
           <motion.span className="balao" initial={{ opacity: 0, y: 8, x: '-50%' }} animate={{ opacity: 1, y: 0, x: '-50%' }} exit={{ opacity: 0, x: '-50%' }} role="status">
@@ -205,7 +207,7 @@ function Assento({
         )}
       </AnimatePresence>
       <span className={`anel time-${info.assento % 2}`}>
-        <Avatar avatar={avatar} expressao={expressao} tamanho={ehEu ? 40 : 48} titulo={info.nome} />
+        <Avatar avatar={avatar} expressao={expressao} tamanho={tamanho} titulo={info.nome} />
         {prazo !== null && <AnelPrazo fracao={prazo} />}
         {m.pe === info.assento && <span className="selo pe">Pé</span>}
         {caiu ? <span className="selo caiu">Caiu</span> : info.bot && <span className="selo bot">Bot</span>}
