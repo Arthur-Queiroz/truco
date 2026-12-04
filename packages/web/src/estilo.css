@@ -577,6 +577,15 @@ select {
 .anel.time-1 {
   background: var(--time-1);
 }
+.botao-bot {
+  min-height: 26px;
+  padding: 0 10px;
+  font-size: 0.75rem;
+}
+.cadeira .selo.bot {
+  right: -6px;
+  top: -2px;
+}
 .plateia {
   display: flex;
   flex-wrap: wrap;

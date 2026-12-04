@@ -51,6 +51,7 @@ Conexão Socket.IO autenticada pelo token do jogador. Toda ação tem resposta d
 | `sala:sentar` | assento (ou nulo, para a plateia) |
 | `sala:configurar` | configuração parcial |
 | `sala:mover` / `sala:expulsar` / `sala:embaralhar` | criador |
+| `sala:bot` | `assento`, `bot` (criador, lobby: põe ou tira um bot) |
 | `sala:iniciar` / `sala:revanche` / `sala:lobby` | criador |
 | `sala:encerrarPartida` | criador, durante a partida |
 | `sala:pedirCadeira` | assento com bot (espectador) |

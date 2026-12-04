@@ -3,6 +3,13 @@ import { motion } from 'motion/react';
 
 export const PELES = ['#f6d2b5', '#e9b48f', '#c98d63', '#a66a43', '#7a4a2c', '#57331d'];
 export const CORES = ['#f2b632', '#2f6db3', '#1f5b3a', '#b3261e', '#7a4fb0', '#e07b39', '#3a8f8a', '#d9577f'];
+/** Avatar fixo de um bot, sorteado a partir do nome (o mesmo bot tem sempre a mesma cara). */
+export function avatarDoBot(nome: string | null): TAvatar {
+  let h = 7;
+  for (const c of nome ?? 'Bot') h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return { rosto: h % 6, chapeu: (h >> 3) % 6, cor: (h >> 6) % CORES.length };
+}
+
 export const NOMES_CHAPEU = ['Sem chapéu', 'Boné', 'Chapéu de palha', 'Boina', 'Cartola', 'Lenço'];
 
 export type Expressao =

@@ -58,8 +58,14 @@ interface Membro {
 
 interface Assento {
   token: string | null;
+  /** Um bot está jogando nesta cadeira (posto no lobby ou no lugar de quem caiu/saiu). */
   bot: boolean;
+  /** Bot posto pelo criador no lobby: continua entre partidas até alguém sentar no lugar. */
+  fixo: boolean;
+  nomeBot: string | null;
 }
+
+const NOMES_BOT = ['Tonhão', 'Dona Neide', 'Seu Lindolfo', 'Cidinha', 'Juvenal', 'Marlene', 'Seu Bené', 'Zuleica'];
 
 export interface DepsSala {
   tempos: Tempos;
@@ -135,14 +141,20 @@ export class Sala {
       nome: this.config.nome,
       formato: this.config.formato,
       baralho: this.config.baralho,
-      ocupacao: this.assentos.filter((a) => a.token).length,
+      ocupacao: this.assentos.filter((a) => a.token || a.fixo).length,
       capacidade: this.jogadores,
       estado: this.estado,
     };
   }
 
   private novosAssentos(n: number): Assento[] {
-    return Array.from({ length: n }, () => ({ token: null, bot: false }));
+    return Array.from({ length: n }, () => ({ token: null, bot: false, fixo: false, nomeBot: null }));
+  }
+
+  private tirarBot(a: Assento) {
+    a.bot = false;
+    a.fixo = false;
+    a.nomeBot = null;
   }
 
   private assentoDe(token: string): number | null {
@@ -337,7 +349,11 @@ export class Sala {
     }
     const atual = this.assentoDe(token);
     if (atual !== null) this.assentos[atual].token = null;
-    if (assento !== null) this.assentos[assento].token = token;
+    if (assento !== null) {
+      // Sentar na cadeira de um bot tira o bot.
+      this.tirarBot(this.assentos[assento]);
+      this.assentos[assento].token = token;
+    }
     this.enviarSala();
     this.deps.aoMudar();
   }
@@ -350,7 +366,7 @@ export class Sala {
       const n = JOGADORES[novo.formato];
       const antigos = this.assentos;
       this.assentos = this.novosAssentos(n);
-      antigos.slice(0, n).forEach((a, i) => (this.assentos[i].token = a.token));
+      antigos.slice(0, n).forEach((a, i) => (this.assentos[i] = a));
     }
     this.config = novo;
     this.enviarSala();
@@ -366,9 +382,14 @@ export class Sala {
       if (origem !== null) this.assentos[origem].token = null;
     } else {
       if (assento >= this.jogadores) falha('assento', 'Cadeira inválida');
-      const ocupante = this.assentos[assento].token;
-      this.assentos[assento].token = alvo.token;
-      if (origem !== null) this.assentos[origem].token = ocupante === alvo.token ? alvo.token : ocupante;
+      if (origem === null) {
+        // Da plateia para a mesa: quem estava ali (pessoa ou bot) sai da cadeira.
+        this.tirarBot(this.assentos[assento]);
+        this.assentos[assento].token = alvo.token;
+      } else {
+        // Troca as cadeiras inteiras: um bot trocado de lugar continua bot.
+        [this.assentos[origem], this.assentos[assento]] = [this.assentos[assento], this.assentos[origem]];
+      }
     }
     this.enviarSala();
     this.deps.aoMudar();
@@ -377,12 +398,29 @@ export class Sala {
   embaralhar(token: string) {
     this.exigirCriador(token);
     this.exigirEstado('lobby');
-    const tokens = embaralhar(
-      this.assentos.map((a) => a.token),
-      this.deps.aleatorio,
-    );
-    tokens.forEach((t, i) => (this.assentos[i].token = t));
+    this.assentos = embaralhar(this.assentos, this.deps.aleatorio);
     this.enviarSala();
+  }
+
+  /** Criador põe (ou tira) um bot numa cadeira do lobby. */
+  definirBot(token: string, assento: number, bot: boolean) {
+    this.exigirCriador(token);
+    this.exigirEstado('lobby');
+    const a = this.assentos[assento] ?? falha('assento', 'Cadeira inválida');
+    if (bot) {
+      if (a.fixo) return;
+      if (a.token) falha('ocupada', 'Cadeira ocupada');
+      const usados = new Set(this.assentos.map((x) => x.nomeBot));
+      const livres = NOMES_BOT.filter((n) => !usados.has(n));
+      a.bot = true;
+      a.fixo = true;
+      a.nomeBot = livres[Math.floor(this.deps.aleatorio() * livres.length)] ?? `Bot ${assento + 1}`;
+    } else {
+      if (!a.fixo) return;
+      this.tirarBot(a);
+    }
+    this.enviarSala();
+    this.deps.aoMudar();
   }
 
   expulsar(token: string, membroId: string) {
@@ -412,9 +450,10 @@ export class Sala {
   }
 
   private exigirMesaCompleta() {
-    if (this.assentos.some((a) => !a.token || !this.conectado(a.token))) {
-      falha('mesa_incompleta', 'Todas as cadeiras precisam de um jogador conectado');
+    if (this.assentos.some((a) => !a.fixo && (!a.token || !this.conectado(a.token)))) {
+      falha('mesa_incompleta', 'Todas as cadeiras precisam de um jogador conectado ou de um bot');
     }
+    if (this.assentos.every((a) => a.fixo)) falha('mesa_incompleta', 'Precisa de pelo menos uma pessoa na mesa');
   }
 
   voltarAoLobby(token: string) {
@@ -428,7 +467,8 @@ export class Sala {
     this.jogo = null;
     this.prazo = null;
     this.estado = 'lobby';
-    for (const a of this.assentos) a.bot = false;
+    // Bots do lobby ficam; os que só cobriam quem caiu ou saiu deixam a cadeira.
+    for (const a of this.assentos) if (!a.fixo) this.tirarBot(a);
     this.deps.log('lobby', { sala: this.codigo });
     this.enviarSala();
     for (const m of this.membros.values()) for (const c of m.conexoes) c.emit('jogo:estado', null);
@@ -437,7 +477,7 @@ export class Sala {
 
   private novaPartida() {
     const n = this.jogadores;
-    for (const a of this.assentos) a.bot = false;
+    for (const a of this.assentos) if (!a.fixo) this.tirarBot(a);
     this.pedidos.clear();
     const pe = Math.floor(this.deps.aleatorio() * n);
     this.jogo = criarPartida({ jogadores: n, baralho: this.config.baralho }, pe, this.baralhoNovo());
@@ -619,7 +659,7 @@ export class Sala {
         falha('pedido', 'O pedido não vale mais');
       }
       a.token = p.token;
-      a.bot = false;
+      this.tirarBot(a);
       this.reagendar();
       this.enviarJogo();
     }
@@ -679,7 +719,7 @@ export class Sala {
           conectado: x.conexoes.size > 0,
           assento: this.assentoDe(x.token),
         })),
-      assentos: this.assentos.map((a): AssentoPublico => ({ membroId: idDe(a.token), bot: a.bot })),
+      assentos: this.assentos.map((a): AssentoPublico => ({ membroId: idDe(a.token), bot: a.bot, nomeBot: a.nomeBot })),
       pedidosCadeira:
         m.token === this.criador
           ? [...this.pedidos.values()].map((p) => ({ id: p.id, membroId: idDe(p.token) ?? '', assento: p.assento }))

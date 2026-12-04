@@ -10,7 +10,7 @@ import {
 } from '@truco/shared';
 import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Avatar, EXPRESSAO_DO_SINAL, type Expressao } from '../arte/Avatar';
+import { Avatar, avatarDoBot, EXPRESSAO_DO_SINAL, type Expressao } from '../arte/Avatar';
 import { Carta } from '../arte/Carta';
 import { Chat, Dialogo, useFechaAoClicarFora, useMidia, useRestante } from '../comum';
 import { nomeTime, posicaoAssento, posicaoJogada } from '../layout';
@@ -26,13 +26,14 @@ interface InfoAssento {
   membro: MembroPublico | null;
   bot: boolean;
   nome: string;
+  nomeBot: string | null;
 }
 
 function infoAssentos(sala: EstadoSalaMsg): InfoAssento[] {
   return sala.assentos.map((a, i) => {
     const membro = sala.membros.find((m) => m.id === a.membroId) ?? null;
-    const nome = membro ? (a.bot ? `${membro.apelido} (bot)` : membro.apelido) : 'Bot';
-    return { assento: i, membro, bot: a.bot, nome };
+    const nome = membro ? (a.bot ? `${membro.apelido} (bot)` : membro.apelido) : (a.nomeBot ?? 'Bot');
+    return { assento: i, membro, bot: a.bot, nome, nomeBot: a.nomeBot };
   });
 }
 
@@ -193,7 +194,7 @@ function Assento({
     (visao.fase === 'jogando' && m.vez === info.assento) ||
     (visao.fase === 'aguardando_truco' && m.pedido && m.pedido.pediu !== info.assento % 2);
   const qtd = m.qtdCartas[info.assento];
-  const avatar = info.membro?.avatar ?? { rosto: 2, chapeu: 4, cor: 1 };
+  const avatar = info.membro?.avatar ?? avatarDoBot(info.nomeBot);
   const ehEu = visao.eu === info.assento;
   const grande = useMidia('(min-width: 768px) and (min-height: 700px)');
   const tamanho = grande ? (ehEu ? 56 : 68) : ehEu ? 40 : 48;
@@ -500,7 +501,10 @@ function TelaFim({ sala, visao, infos }: { sala: EstadoSalaMsg; visao: VisaoJogo
   const souCriador = sala.euId === sala.criadorId;
   const ganhamos = meuTime !== null && venceu === meuTime;
   const nomes = infos.filter((i) => i.assento % 2 === venceu).map((i) => i.nome);
-  const completa = sala.assentos.every((a) => a.membroId && !a.bot && sala.membros.find((m) => m.id === a.membroId)?.conectado);
+  // Bots postos no lobby contam; os que só cobrem quem caiu ou saiu, não.
+  const completa = sala.assentos.every(
+    (a) => a.nomeBot || (a.membroId && !a.bot && sala.membros.find((m) => m.id === a.membroId)?.conectado),
+  );
   useEffect(() => {
     const t = setTimeout(() => setConfete(false), 3200);
     return () => clearTimeout(t);
@@ -617,6 +621,8 @@ export function Mesa() {
   const infos = infoAssentos(sala);
   const souCriador = sala.euId === sala.criadorId;
   const souEspectador = visao.eu === null;
+  // Sinal para bot não serve para nada: o botão só aparece com parceiro de carne e osso.
+  const temParceiroHumano = !souEspectador && infos.some((i) => i.assento !== visao.eu && i.assento % 2 === visao.eu! % 2 && !i.bot);
   const pausa = sala.pausa;
   const pausaRestante = pausa.length ? Math.max(...pausa.map((p) => p.restanteMs)) : null;
 
@@ -742,7 +748,7 @@ export function Mesa() {
               {GRITOS[{ 1: 3, 3: 6, 6: 9, 9: 12 }[m.valor as 1 | 3 | 6 | 9]]?.replace('!', '') ?? 'Truco'}!
             </button>
           )}
-          {n > 2 && !souEspectador && m.especial !== 'ferro' && visao.fase !== 'fim_da_partida' && (
+          {n > 2 && temParceiroHumano && m.especial !== 'ferro' && visao.fase !== 'fim_da_partida' && (
             <div style={{ position: 'relative' }}>
               <button className="botao fantasma" onClick={() => setSinais((v) => !v)} aria-expanded={sinais}>
                 Sinais

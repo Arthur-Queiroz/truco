@@ -1,6 +1,6 @@
 import type { EstadoSalaMsg, MembroPublico } from '@truco/shared';
 import { useState } from 'react';
-import { Avatar } from '../arte/Avatar';
+import { Avatar, avatarDoBot } from '../arte/Avatar';
 import { AJUDA_BARALHO, Chat, Segmentado, useFechaAoClicarFora, useMidia } from '../comum';
 import { posicaoAssento } from '../layout';
 import { pedir, sair, toast, useEstado } from '../net';
@@ -68,6 +68,41 @@ function Pessoa({ sala, membro, souCriador, tamanho = 64 }: { sala: EstadoSalaMs
   );
 }
 
+function CadeiraBot({ nome, assento, souCriador }: { nome: string; assento: number; souCriador: boolean }) {
+  const [menu, setMenu] = useState(false);
+  const fechar = () => setMenu(false);
+  const ref = useFechaAoClicarFora(menu, fechar);
+  const time = assento % 2;
+  return (
+    <div style={{ position: 'relative', display: 'grid', justifyItems: 'center', gap: 4 }}>
+      <button
+        style={{ background: 'none', border: 0, padding: 0, display: 'grid', justifyItems: 'center', gap: 4, cursor: 'pointer' }}
+        onClick={() => setMenu(true)}
+        aria-haspopup="menu"
+        aria-label={`Opções para o bot ${nome}`}
+      >
+        <span className={`anel time-${time}`} style={{ position: 'relative' }}>
+          <Avatar avatar={avatarDoBot(nome)} tamanho={64} titulo={`${nome} (bot)`} />
+          <span className="selo bot">Bot</span>
+        </span>
+        <span className="nome">{nome}</span>
+      </button>
+      {menu && (
+        <div className="menu" ref={ref} role="menu" style={{ top: '100%', left: '50%', transform: 'translateX(-50%)' }}>
+          <button role="menuitem" onClick={() => pedir('sala:sentar', { assento }).then(fechar)}>
+            Sentar no lugar do bot
+          </button>
+          {souCriador && (
+            <button role="menuitem" style={{ color: 'var(--perigo)' }} onClick={() => pedir('sala:bot', { assento, bot: false }).then(fechar)}>
+              Tirar o bot
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function Lobby() {
   const sala = useEstado((e) => e.sala)!;
   const [chatAberto, setChatAberto] = useState(false);
@@ -80,9 +115,19 @@ export function Lobby() {
   const plateia = sala.membros.filter((m) => m.assento === null);
   const link = `${location.origin}/s/${sala.codigo}`;
 
-  const faltam = sala.assentos.filter((a) => !a.membroId).length;
+  const faltam = sala.assentos.filter((a) => !a.membroId && !a.bot).length;
   const caidos = sala.assentos.filter((a) => a.membroId && !sala.membros.find((m) => m.id === a.membroId)?.conectado).length;
-  const motivo = faltam > 0 ? `Faltam ${faltam} ${faltam === 1 ? 'jogador' : 'jogadores'} na mesa` : caidos > 0 ? 'Tem gente desconectada na mesa' : null;
+  const soBots = sala.assentos.every((a) => !a.membroId);
+  const motivo =
+    faltam > 0
+      ? faltam === 1
+        ? 'Falta 1 jogador na mesa'
+        : `Faltam ${faltam} jogadores na mesa`
+      : caidos > 0
+        ? 'Tem gente desconectada na mesa'
+        : soBots
+          ? 'Sente na mesa para jogar com os bots'
+          : null;
 
   const copiar = async () => {
     try {
@@ -156,15 +201,28 @@ export function Lobby() {
                   <div key={i} className="cadeira" style={{ left: `${p.x}%`, top: `${p.y}%` }}>
                     {membro ? (
                       <Pessoa sala={sala} membro={membro} souCriador={souCriador} />
+                    ) : a.bot ? (
+                      <CadeiraBot nome={a.nomeBot ?? 'Bot'} assento={i} souCriador={souCriador} />
                     ) : (
-                      <button
-                        className="cadeira-vazia"
-                        style={{ borderColor: i % 2 === 0 ? 'var(--time-0)' : 'var(--time-1)' }}
-                        onClick={() => pedir('sala:sentar', { assento: i })}
-                        aria-label={`Sentar na cadeira ${i + 1}, time ${(i % 2) + 1}`}
-                      >
-                        Sentar
-                      </button>
+                      <>
+                        <button
+                          className="cadeira-vazia"
+                          style={{ borderColor: i % 2 === 0 ? 'var(--time-0)' : 'var(--time-1)' }}
+                          onClick={() => pedir('sala:sentar', { assento: i })}
+                          aria-label={`Sentar na cadeira ${i + 1}, time ${(i % 2) + 1}`}
+                        >
+                          Sentar
+                        </button>
+                        {souCriador && (
+                          <button
+                            className="botao pequeno botao-bot"
+                            onClick={() => pedir('sala:bot', { assento: i, bot: true })}
+                            aria-label={`Pôr um bot na cadeira ${i + 1}, time ${(i % 2) + 1}`}
+                          >
+                            + Bot
+                          </button>
+                        )}
+                      </>
                     )}
                   </div>
                 );

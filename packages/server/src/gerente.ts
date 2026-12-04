@@ -211,6 +211,7 @@ export class Gerente {
     on('sala:mover', ({ membroId, assento }) => this.salaDe(token).mover(token, membroId, assento));
     on('sala:expulsar', ({ membroId }) => this.salaDe(token).expulsar(token, membroId));
     on('sala:embaralhar', () => this.salaDe(token).embaralhar(token));
+    on('sala:bot', ({ assento, bot }) => this.salaDe(token).definirBot(token, assento, bot));
     on('sala:iniciar', () => this.salaDe(token).iniciar(token));
     on('sala:revanche', () => this.salaDe(token).revanche(token));
     on('sala:lobby', () => this.salaDe(token).voltarAoLobby(token));

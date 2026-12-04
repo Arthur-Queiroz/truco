@@ -80,6 +80,7 @@ export const esquemas = {
   'sala:configurar': zConfigSala.partial(),
   'sala:mover': z.object({ membroId: zId, assento: z.number().int().min(0).max(5).nullable() }),
   'sala:expulsar': z.object({ membroId: zId }),
+  'sala:bot': z.object({ assento: z.number().int().min(0).max(5), bot: z.boolean() }),
   'sala:embaralhar': z.object({}).optional(),
   'sala:iniciar': z.object({}).optional(),
   'sala:revanche': z.object({}).optional(),
@@ -126,6 +127,8 @@ export interface MembroPublico {
 export interface AssentoPublico {
   membroId: string | null;
   bot: boolean;
+  /** Nome do bot posto no lobby (null quando o bot só cobre alguém que caiu ou saiu). */
+  nomeBot: string | null;
 }
 
 export interface EstadoSalaMsg {
