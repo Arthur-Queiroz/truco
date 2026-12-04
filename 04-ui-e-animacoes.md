@@ -24,7 +24,9 @@ Sobreposições: mão de onze, resposta ao truco, pausa por desconexão e aviso 
 - Você sempre aparece embaixo; os demais se distribuem em volta conforme a ordem dos assentos.
 - No celular, chat e sinais abrem em gaveta; no PC, ficam na lateral.
 - Alvos de toque de no mínimo 44px.
-- Jogar carta: um toque seleciona, outro confirma, para evitar jogada acidental; no PC também é possível arrastar até a mesa. **(assumido)**
+- Jogar carta: um toque seleciona, outro confirma, para evitar jogada acidental; no PC também é possível arrastar até a mesa.
+- As cartas abertas das rodadas anteriores da mão ficam consultáveis num canto da mesa.
+- O criador tem um menu na mesa para encerrar a partida (com confirmação), expulsar e responder pedidos de cadeira.
 - "Encobrir" é um botão que aparece com a carta selecionada, a partir da 2ª rodada.
 
 ## Animações

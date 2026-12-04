@@ -12,7 +12,7 @@ Itens marcados com **(assumido)** não foram discutidos explicitamente. Revise-o
 
 - 2, 4 ou 6 jogadores em dois times, sentados com os times alternados.
 - A vez segue no sentido anti-horário.
-- O primeiro pé é sorteado. A cada mão, o pé passa ao próximo assento. **(assumido)**
+- O primeiro pé é sorteado. A cada mão, o pé passa ao próximo assento.
 - Quem está depois do pé é o mão e começa a primeira rodada.
 
 ## Distribuição e manilha
@@ -39,8 +39,13 @@ Itens marcados com **(assumido)** não foram discutidos explicitamente. Revise-o
 ## Carta encoberta
 
 - Permitida na 2ª e na 3ª rodada.
-- Perde para qualquer carta aberta. Se só houver encobertas disputando, empata. **(assumido)**
-- Seu valor nunca é revelado a ninguém, nem ao fim da mão. **(assumido)**
+- Perde para qualquer carta aberta.
+- Se só houver encobertas disputando, empata. **(assumido)**
+- Seu valor nunca é revelado a ninguém, nem ao fim da mão.
+
+## Rever rodadas
+
+Até a mão acabar, as cartas abertas das rodadas anteriores ficam consultáveis na mesa.
 
 ## Pontuação e truco
 
@@ -67,7 +72,7 @@ Quando **um só** time tem 11 pontos:
 
 - Ninguém vê as próprias cartas; cada um escolhe uma posição para jogar.
 - Vale 1 ponto, sem truco, e quem vencer a mão vence a partida.
-- Se as três rodadas empatarem, há nova distribuição. **(assumido)**
+- Se as três rodadas empatarem, há nova distribuição.
 - Carta encoberta e sinais ficam desabilitados. **(assumido)**
 
 ## Tempo limite

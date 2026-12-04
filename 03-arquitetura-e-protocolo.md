@@ -34,6 +34,7 @@ truco/
 - Placar, valor da mão, último time a pedir aumento.
 - Pé, vez, vira, mãos, cartas na mesa, resultado das rodadas.
 - Votos da mão de onze.
+- Cartas abertas das rodadas anteriores da mão.
 
 ## Protocolo
 
@@ -51,6 +52,9 @@ Conexão Socket.IO autenticada pelo token do jogador. Toda ação tem resposta d
 | `sala:configurar` | configuração parcial |
 | `sala:mover` / `sala:expulsar` / `sala:embaralhar` | criador |
 | `sala:iniciar` / `sala:revanche` / `sala:lobby` | criador |
+| `sala:encerrarPartida` | criador, durante a partida |
+| `sala:pedirCadeira` | assento com bot (espectador) |
+| `sala:decidirCadeira` | pedido, aprovar ou recusar (criador) |
 | `jogo:jogar` | posição da carta, encoberta, `versao` |
 | `jogo:truco` | `versao` |
 | `jogo:responder` | aceitar, correr ou aumentar; `versao` |

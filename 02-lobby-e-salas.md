@@ -48,17 +48,23 @@ Itens marcados com **(assumido)** não foram discutidos explicitamente.
 - Sala sem nenhum humano conectado é apagada após 5 minutos.
 - Nada é gravado em disco.
 
+## Controle do criador durante a partida
+
+- **Encerrar partida:** com confirmação, cancela a partida sem vencedor e leva todos ao lobby.
+- **Expulsar:** o bot assume a cadeira na hora; o expulso não volta àquela sala.
+- **Substituir bot:** um espectador pede uma cadeira ocupada por bot e o criador aprova ou recusa. Ele assume no próximo momento de decisão. Se o dono anterior tinha apenas caído, perde a vaga e, ao voltar, entra como espectador.
+
 ## Desconexão e bot
 
 1. Jogador sentado cai durante a partida: o jogo **pausa** por até 60s, com contagem visível. Os cronômetros de jogada congelam.
 2. Se voltar a tempo, retoma de onde parou.
 3. Se não, um **bot** assume a cadeira, identificado na mesa.
-4. Ao voltar depois, o jogador retoma a cadeira no próximo momento de decisão.
+4. Ao voltar depois, o jogador retoma a cadeira no próximo momento de decisão, se ela não tiver sido dada a outra pessoa.
 
 - Sair de propósito (botão "Sair") passa a cadeira ao bot na hora. **(assumido)**
 - Várias quedas têm contagens independentes; o jogo segue quando todas se resolvem.
 
-### Comportamento do bot **(assumido)**
+### Comportamento do bot
 
 - Para vencer a rodada, joga a menor carta que ganha; se o parceiro já está ganhando ou não dá para ganhar, joga a menor.
 - Nunca pede truco, não joga carta encoberta e não usa sinais.
@@ -72,7 +78,7 @@ Itens marcados com **(assumido)** não foram discutidos explicitamente.
 - **Reações**: emotes e frases prontas ("TRUCO, ladrão!", "Vem de zap!", "Boa, parceiro", "Chora").
 - **Sinais** (só 2x2 e 3x3): enviados apenas aos parceiros; animam o avatar de quem enviou somente na tela deles. O servidor não envia nada a adversários nem espectadores.
 
-| Sinal | Gesto do avatar **(assumido, ajuste ao costume do seu grupo)** |
+| Sinal | Gesto do avatar (varia entre grupos) |
 |---|---|
 | Zap | Piscar um olho |
 | Copas | Levantar as sobrancelhas |
@@ -91,4 +97,5 @@ O sinal é livre: pode ser blefe, e o jogo não confere com a mão.
 - Iniciar fica desabilitado com cadeira vazia, e o servidor rejeita o pedido de quem não é o criador.
 - Recarregar a página no meio da partida devolve a mesma cadeira e as mesmas cartas.
 - Após 60s fora, o bot joga; ao voltar, o jogador reassume.
+- Só o criador consegue encerrar a partida, expulsar ou aprovar a substituição de um bot.
 - Espectadores e adversários não recebem cartas alheias nem sinais (verificado no tráfego, não só na tela).
